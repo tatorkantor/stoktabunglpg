@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Stok Tabung LPG</title>
+  <style>
+    :root {
+      --primary: #07866e;
+      --primary-dark: #056b58;
+      --primary-soft: #e6f5f2;
+      --bg: #f1f4f6;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 84px;
+    }
+    header {
+      background: #ffffff; color: var(--text); padding: 12px 16px;
+      position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .header-left h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .header-date { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .btn-refresh {
+      background: var(--primary-soft); border: 1px solid #bfe5dd; color: var(--primary);
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-refresh:active { background: var(--primary); color: #fff; }
+
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px 0; color: var(--text); }
+
+    /* Dashboard Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card {
+      background: #f8fafc; border-radius: 12px; padding: 12px 13px;
+      border: 1px solid #e2e8f0; border-left: 4px solid var(--primary);
+    }
+    .stat-card.danger-border { border-left-color: var(--danger); }
+    .stat-card.warn { border-left-color: var(--warning); }
+    .stat-card.grey-border { border-left-color: #94a3b8; }
+    .stat-card.muted-card {
+      background: #f1f5f9;
+      opacity: 0.62;
+    }
+    .stat-card.total {
+      grid-column: span 2; background: var(--primary);
+      color: #fff; border: none; padding: 14px 16px;
+    }
+    .stat-label { font-size: 10.5px; opacity: 0.85; font-weight: 700; text-transform: uppercase; line-height: 1.25; }
+    .stat-sub-top { font-size: 9.5px; color: var(--muted); margin-top: 2px; font-weight: 600; line-height: 1.2; }
+    .stat-val { font-size: 25px; font-weight: 800; margin-top: 6px; }
+
+    /* Kartu Link Spreadsheet */
+    .link-copy-row { display: flex; gap: 8px; align-items: stretch; }
+    .link-disabled-input {
+      flex: 1; min-width: 0; padding: 10px 12px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      background: #f1f5f9; color: var(--muted);
+      font-size: 12.5px; font-weight: 600;
+      cursor: not-allowed; user-select: none;
+    }
+    .btn-copy-link {
+      padding: 0 16px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-copy-link:active { background: var(--primary-dark); }
+
+    /* Tabel Rapi Bergaris Penuh */
+    .table-wrap {
+      width: 100%; overflow-x: auto; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .data-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff;
+    }
+    .data-table th {
+      background: #f1f5f9; color: var(--text); font-weight: 700; font-size: 11px;
+      text-transform: uppercase; padding: 9px 8px; border: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 8px 8px; border: 1px solid #e2e8f0; color: var(--text); vertical-align: middle;
+    }
+    .data-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .t-left { text-align: left; }
+    .t-center { text-align: center; }
+    .t-right { text-align: right; }
+
+    /* Susunan Kolom Uraian Riwayat */
+    .uraian-kode { font-size: 13.5px; font-weight: 800; color: var(--primary); line-height: 1.25; }
+    .uraian-nama { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; margin-top: 2px; }
+    .uraian-tgl { font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+
+    /* Form & Validasi Merah Wajib Isi */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .req-hint { font-size: 11px; color: var(--danger); font-weight: 600; margin-left: 4px; }
+
+    input[type="number"], input[type="text"]:not(.link-disabled-input) {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 15px; background: #fff; color: var(--text); transition: border-color 0.15s;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+    input.input-empty {
+      border-color: var(--danger) !important;
+      background: var(--danger-soft) !important;
+    }
+
+    /* Kotak Rincian Perkalian Sementara di Bawah Qty (Hanya muncul saat TBR dipilih & rata kanan) */
+    .qty-calc-preview {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1.5px solid #bfe5dd;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: none;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      text-align: right;
+    }
+    .qty-calc-preview.show {
+      display: flex;
+    }
+    .qty-calc-preview span.nominal-hasil {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .date-display-wrap {
+      position: relative; width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .date-display-text { font-size: 15px; font-weight: 600; color: var(--text); }
+    .date-display-wrap input[type="date"] {
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+    }
+
+    /* Buttons & Chips */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-group.group-empty .chip-btn {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .chip-btn {
+      flex: 1 1 auto; min-width: 92px; padding: 10px 10px; border: 1.5px solid var(--border);
+      background: #fff; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--text);
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .chip-btn small { display: block; font-weight: 400; font-size: 11px; opacity: 0.9; }
+    .chip-btn.active {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--primary) !important;
+    }
+    .chip-btn:disabled {
+      opacity: 0.42;
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #94a3b8 !important;
+      cursor: not-allowed;
+    }
+
+    .ket-chip-btn {
+      flex: 1 1 auto; min-width: 95px; padding: 9px 12px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft); border-radius: 10px;
+      font-size: 13px; font-weight: 700; color: var(--primary);
+      cursor: pointer; text-align: center;
+    }
+    .ket-chip-btn:active { background: var(--primary); color: #fff; }
+
+    .input-clear-wrap { position: relative; display: flex; align-items: center; }
+    .input-clear-wrap input { padding-right: 38px; }
+    .btn-clear-input {
+      position: absolute; right: 8px; background: #e2e8f0; border: none; color: var(--muted);
+      width: 24px; height: 24px; border-radius: 50%; font-weight: 700; cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 6px;
+    }
+    .btn-submit:active { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #e2e8f0; color: var(--text); border: none; padding: 9px 12px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Accordion Card Seragam */
+    .calc-card {
+      background: var(--card); border-radius: 14px; margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden;
+    }
+    .calc-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 15px 14px; cursor: pointer; user-select: none;
+    }
+    .calc-header:active { background: #f8fafc; }
+    .calc-title-sub {
+      font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px;
+    }
+    .calc-total-badge {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+      font-weight: 800; color: var(--primary); font-size: 15px;
+    }
+    .acc-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 11px; transition: transform 0.2s ease; flex-shrink: 0;
+    }
+    .calc-card.open .acc-icon { transform: rotate(180deg); }
+    .calc-body {
+      display: none; padding: 12px 12px 14px 12px; border-top: 1px solid #e2e8f0;
+    }
+    .calc-card.open .calc-body { display: block; }
+
+    .calc-table { width: 100%; border-collapse: collapse; }
+    .calc-table th { text-align: center; padding: 4px 2px 8px 2px; font-size: 11px; color: var(--muted); }
+    .calc-table td { padding: 4px 3px; text-align: center; }
+    .plt-cell {
+      width: 100%; padding: 10px 4px; border: 1.5px solid var(--border); border-radius: 8px;
+      background: #f8fafc; font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .plt-cell.filled { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .plt-cell:disabled {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #64748b !important;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+    .plt-cell.cell-missing {
+      border-color: var(--danger) !important;
+      background: var(--danger-soft) !important;
+      color: var(--danger) !important;
+    }
+    .row-total { font-weight: 800; color: var(--primary); font-size: 14px; }
+
+    /* Bottom Navigation Minimalis */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
+      display: flex; border-top: 1px solid #e2e8f0; z-index: 30; height: 66px;
+      padding: 4px 6px; gap: 4px;
+    }
+    .nav-item {
+      flex: 1; border: none; background: transparent; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; gap: 3px;
+      transition: all 0.15s;
+    }
+    .nav-item svg {
+      width: 20px; height: 20px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Popup Modal Angka 1 - 50 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 600px; border-radius: 20px 20px 0 0;
+      padding: 18px 8px 24px 8px; max-height: 88vh; display: flex; flex-direction: column;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
+    }
+    .modal-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding: 0 6px;
+    }
+    .modal-top strong { font-size: 17px; color: var(--text); }
+    .btn-close-modal {
+      background: #e2e8f0; color: var(--text); border: none; padding: 10px 16px;
+      border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-clear-num {
+      width: calc(100% - 12px); margin: 0 6px 12px 6px; padding: 13px; border-radius: 10px;
+      background: #fee2e2; color: var(--danger); border: 1.5px solid #fecaca;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .num-grid-10 {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px;
+      padding: 0 4px; overflow-y: auto;
+    }
+    .num-btn {
+      padding: 16px 0; border: 1.5px solid var(--border); border-radius: 8px;
+      background: #f8fafc; font-size: 15px; font-weight: 800; color: var(--text);
+      cursor: pointer; text-align: center;
+    }
+    .num-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Pop-up Informasi & Status Seragam di Tengah Layar */
+    .info-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center;
+      z-index: 80; padding: 24px;
+    }
+    .info-overlay.show { display: flex; }
+    .info-box {
+      background: #ffffff; border-radius: 18px; padding: 24px 22px;
+      width: 100%; max-width: 280px; text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      border: 1.5px solid #e2e8f0;
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .info-icon-circle {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px auto; font-size: 28px; font-weight: 800;
+      border: 2px solid var(--primary);
+    }
+    .info-icon-circle.warn-circle {
+      background: var(--danger-soft); color: var(--danger);
+      border-color: var(--danger);
+    }
+    .info-spinner {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 4px solid var(--primary-soft); border-top-color: var(--primary);
+      margin: 0 auto 14px auto; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .info-text {
+      font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Pop-up Loading Seragam -->
+<div id="loader" class="info-overlay">
+  <div class="info-box">
+    <div class="info-spinner"></div>
+    <div class="info-text" id="loader-text">Memuat data...</div>
+  </div>
+</div>
+
+<!-- Pop-up Informasi Seragam -->
+<div id="info-modal" class="info-overlay" onclick="tutupInfoPopUp()">
+  <div class="info-box" onclick="event.stopPropagation()">
+    <div class="info-icon-circle" id="info-modal-icon">✓</div>
+    <div class="info-text" id="info-modal-text">Proses Memuat Data Selesai</div>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <h1>Stok Tabung LPG</h1>
+    <div class="header-date" id="header-hari-tgl">Minggu, 13 Desember 2026</div>
+  </div>
+  <button class="btn-refresh" onclick="loadData()">↻ Segarkan</button>
+</header>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <div id="page-dash" class="page active">
+    <!-- 1. Tabel Rincian Mutasi Stok dari Awal Tahun (Accordion Buka-Tutup Seragam) -->
+    <div class="calc-card" id="card-mutasi-stok">
+      <div class="calc-header" onclick="toggleAccordion('card-mutasi-stok')">
+        <h2 class="card-title" style="margin:0;">Rincian Mutasi Stok dari Awal Tahun</h2>
+        <div class="calc-total-badge">
+          <span class="acc-icon">▼</span>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="t-center" style="width:14%;">Kode</th>
+                <th class="t-left" style="width:34%;">Barang</th>
+                <th class="t-right" style="width:13%;">Awal</th>
+                <th class="t-right" style="width:13%;">Msk</th>
+                <th class="t-right" style="width:13%;">Klr</th>
+                <th class="t-right" style="width:13%;">Akhir</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-stok"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Kondisi Stok Tabung Saat Ini -->
+    <div class="card">
+      <h2 class="card-title">Kondisi Stok Tabung Saat Ini</h2>
+      <div class="grid-2">
+        <div class="stat-card danger-border">
+          <div class="stat-label">Tabung Kosong (TKO)</div>
+          <div class="stat-val" id="d-kosong">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tabung Refill (TBR)</div>
+          <div class="stat-val" id="d-refill">0</div>
+        </div>
+        <div class="stat-card warn muted-card">
+          <div class="stat-label">Tabung Retur (TRT)</div>
+          <div class="stat-val" id="d-retur">0</div>
+        </div>
+        <div class="stat-card grey-border muted-card">
+          <div class="stat-label">Tabung Display</div>
+          <div class="stat-sub-top">*Pangkalan Gatot Subijantoro</div>
+          <div class="stat-val" id="d-display">0</div>
+        </div>
+        <div class="stat-card total">
+          <div class="stat-label">Total Keseluruhan Tabung</div>
+          <div class="stat-val" id="d-keseluruhan">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Link Google Spreadsheet -->
+    <div class="card">
+      <h2 class="card-title">Link Google Spreadsheet</h2>
+      <div class="link-copy-row">
+        <input
+          type="text"
+          id="sheet-url-input"
+          class="link-disabled-input"
+          value="https://docs.google.com/spreadsheets/d/16nzgJgJxPXbyRG-MgHmDD93WiufDtaNtF0TOXks1gqM/edit?usp=sharing"
+          disabled
+          readonly
+        >
+        <button type="button" class="btn-copy-link" onclick="salinLinkSpreadsheet()">Salin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOK MASUK -->
+  <div id="page-masuk" class="page">
+    <div class="card">
+      <h2 class="card-title">Input Stok Masuk</h2>
+      <div class="form-group">
+        <label>Tanggal</label>
+        <div class="date-display-wrap">
+          <span class="date-display-text" id="m-tgl-text">13 Desember 2026</span>
+          <span style="color:var(--primary); font-weight:700; font-size:13px;">Ubah</span>
+          <input type="date" id="m-tgl" onchange="updateTglDisplay('m')">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Kode Barang <span class="req-hint">*wajib pilih</span></label>
+        <div class="btn-group group-empty" id="m-kode-group">
+          <button type="button" class="chip-btn" onclick="pilihKode('m', 'TKO', this)">TKO<small>Tabung Kosong</small></button>
+          <button type="button" class="chip-btn" onclick="pilihKode('m', 'TBR', this)">TBR<small>Tabung Refill</small></button>
+          <button type="button" class="chip-btn" onclick="pilihKode('m', 'TRT', this)">TRT<small>Tabung Retur</small></button>
+        </div>
+        <input type="hidden" id="m-kode" value="">
+      </div>
+
+      <div class="form-group">
+        <label>Nama Pangkalan / Keterangan <span class="req-hint">*wajib diisi</span></label>
+        <div class="input-clear-wrap">
+          <input type="text" id="m-ket" class="input-empty" placeholder="Ketik keterangan atau pilih tombol di bawah..." oninput="cekInputKet('m')">
+          <button type="button" class="btn-clear-input" onclick="isiKet('m', '')">✕</button>
+        </div>
+        <div class="btn-group" id="m-ket-btns" style="margin-top: 8px;">
+          <button type="button" class="ket-chip-btn" onclick="isiKet('m', 'Tidak Ada')">Tidak Ada</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Jumlah (Qty) <span class="req-hint">*wajib diisi</span></label>
+        <input type="number" id="m-qty" class="input-empty" inputmode="numeric" placeholder="Masukkan jumlah tabung" oninput="cekInputQty('m')">
+      </div>
+
+      <button class="btn-submit" onclick="kirimTransaksi('MASUK')">Simpan Stok Masuk</button>
+    </div>
+
+    <div class="calc-card" id="card-hist-masuk">
+      <div class="calc-header" onclick="toggleAccordion('card-hist-masuk')">
+        <h2 class="card-title" style="margin:0;">Riwayat (10 Daftar Stok Masuk Terakhir Disimpan)</h2>
+        <div class="calc-total-badge">
+          <span class="acc-icon">▼</span>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="t-left" style="width:48%;">Uraian</th>
+                <th class="t-right" style="width:18%;">Qty</th>
+                <th class="t-left" style="width:34%;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="hist-masuk"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOK KELUAR -->
+  <div id="page-keluar" class="page">
+    <div class="card">
+      <h2 class="card-title">Input Stok Keluar</h2>
+      <div class="form-group">
+        <label>Tanggal</label>
+        <div class="date-display-wrap">
+          <span class="date-display-text" id="k-tgl-text">13 Desember 2026</span>
+          <span style="color:var(--primary); font-weight:700; font-size:13px;">Ubah</span>
+          <input type="date" id="k-tgl" onchange="updateTglDisplay('k')">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Kode Barang <span class="req-hint">*wajib pilih</span></label>
+        <div class="btn-group group-empty" id="k-kode-group">
+          <button type="button" class="chip-btn" onclick="pilihKode('k', 'TKO', this)">TKO<small>Tabung Kosong</small></button>
+          <button type="button" class="chip-btn" onclick="pilihKode('k', 'TBR', this)">TBR<small>Tabung Refill</small></button>
+          <button type="button" class="chip-btn" onclick="pilihKode('k', 'TRT', this)">TRT<small>Tabung Retur</small></button>
+        </div>
+        <input type="hidden" id="k-kode" value="">
+      </div>
+
+      <div class="form-group">
+        <label>Nama Pangkalan / Keterangan <span class="req-hint">*wajib diisi</span></label>
+        <div class="input-clear-wrap">
+          <input type="text" id="k-ket" class="input-empty" placeholder="Ketik keterangan atau pilih tombol di bawah..." oninput="cekInputKet('k')">
+          <button type="button" class="btn-clear-input" onclick="isiKet('k', '')">✕</button>
+        </div>
+        <div class="btn-group" id="k-ket-btns" style="margin-top: 8px;">
+          <button type="button" class="ket-chip-btn" onclick="isiKet('k', 'Dian Fitri')">Dian Fitri</button>
+          <button type="button" class="ket-chip-btn" onclick="isiKet('k', 'Toko Samijoyo')">Toko Samijoyo</button>
+          <button type="button" class="ket-chip-btn" onclick="isiKet('k', 'Mas Budi')">Mas Budi</button>
+        </div>
+      </div>
+
+      <!-- Metode Pembayaran -->
+      <div class="form-group">
+        <label>Metode Pembayaran <span class="req-hint">*wajib pilih</span></label>
+        <div class="btn-group group-empty" id="k-bayar-group">
+          <button type="button" class="chip-btn" onclick="pilihMetodeBayar('Tunai', this)">Tunai</button>
+          <button type="button" class="chip-btn" onclick="pilihMetodeBayar('Transfer', this)">Transfer</button>
+        </div>
+        <input type="hidden" id="k-bayar" value="">
+      </div>
+
+      <!-- Jumlah (Qty) + Kalkulator Sementara x Rp. 16.000 (Hanya muncul saat TBR dipilih & rata kanan) -->
+      <div class="form-group">
+        <label>Jumlah (Qty) <span class="req-hint">*wajib diisi</span></label>
+        <input type="number" id="k-qty" class="input-empty" inputmode="numeric" placeholder="Masukkan jumlah tabung" oninput="cekInputQty('k')">
+        <div class="qty-calc-preview" id="k-qty-preview">
+          <span id="k-qty-rumus">0 × Rp. 16.000 =</span>
+          <span class="nominal-hasil" id="k-qty-total">Rp. 0</span>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="kirimTransaksi('KELUAR')">Simpan Stok Keluar</button>
+    </div>
+
+    <div class="calc-card" id="card-hist-keluar">
+      <div class="calc-header" onclick="toggleAccordion('card-hist-keluar')">
+        <h2 class="card-title" style="margin:0;">Riwayat (10 Daftar Stok Keluar Terakhir Disimpan)</h2>
+        <div class="calc-total-badge">
+          <span class="acc-icon">▼</span>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="t-left" style="width:48%;">Uraian</th>
+                <th class="t-right" style="width:18%;">Qty</th>
+                <th class="t-left" style="width:34%;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="hist-keluar"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KALKULATOR TABUNG -->
+  <div id="page-calc" class="page">
+    <div class="card" style="position: sticky; top: 62px; z-index: 15; border: 1.5px solid var(--primary);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:11px; color:var(--muted); font-weight:700;">TOTAL KESELURUHAN</div>
+          <div style="font-size:24px; font-weight:800; color:var(--primary);" id="calc-grand-total">0</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-secondary" onclick="isiDenganSatu()">Isi dengan 1</button>
+          <button type="button" class="btn-secondary" style="background:#fee2e2; color:#dc2626;" onclick="resetKalkulator()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="calc-sections"></div>
+
+    <button class="btn-submit" onclick="simpanKeSheetKalkulator()">Simpan Hasil ke Spreadsheet</button>
+  </div>
+
+</div>
+
+<!-- POPUP ANGKA 1 - 50 -->
+<div class="modal-backdrop" id="num-modal" onclick="tutupModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-top">
+      <strong id="modal-title">Pilih Angka (1 - 50)</strong>
+      <button type="button" class="btn-close-modal" onclick="document.getElementById('num-modal').classList.remove('open')">Tutup</button>
+    </div>
+    <button type="button" class="btn-clear-num" onclick="pilihAngka('')">Kosongkan Kolom</button>
+    <div class="num-grid-10" id="num-grid"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV MINIMALIS -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="bukaTab('dash', this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="nav-item" onclick="bukaTab('masuk', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <span>Stok Masuk</span>
+  </button>
+  <button class="nav-item" onclick="bukaTab('keluar', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <span>Stok Keluar</span>
+  </button>
+  <button class="nav-item" onclick="bukaTab('calc', this)">
+    <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>
+    <span>Kalkulator</span>
+  </button>
+</nav>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbG4mKlvx6aFm41iqMfgqUEGRo66udf751oBtK2IBmaZv_Ew5nmlaZ-Vw6iJaWm5PJcA/exec";
+  const HARGA_SATUAN = 16000;
+
+  const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const BULAN_INDO = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  const KODE_NAMA_MAP = {
+    TKO: "Tabung Kosong",
+    TBR: "Tabung Refill",
+    TRT: "Tabung Retur"
+  };
+
+  const CALC_CONFIG = [
+    { key: 'isi', title: 'Tabung Refill', rows: 15 },
+    { key: 'kosong', title: 'Tabung Kosong', rows: 15 },
+    { key: 'retur', title: 'Tabung Retur', rows: 1 },
+    { key: 'display', title: 'Tabung Display', subtitle: '*Pangkalan Gatot Subijantoro', rows: 1, locked: true }
+  ];
+
+  let calcState = { isi: [], kosong: [], retur: [], display: [] };
+  let activeCell = null;
+  let infoTimer = null;
+
+  window.onload = () => {
+    setTanggalHariIni();
+    initKalkulator();
+    buildNumberPad();
+    loadData();
+  };
+
+  function formatRibuan(angka) {
+    return Number(angka || 0).toLocaleString('id-ID');
+  }
+
+  function setTanggalHariIni() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const today = `${yyyy}-${mm}-${dd}`;
+
+    const namaHari = HARI_INDO[now.getDay()];
+    const namaBulan = BULAN_INDO[now.getMonth()];
+    document.getElementById('header-hari-tgl').textContent = `${namaHari}, ${dd} ${namaBulan} ${yyyy}`;
+
+    document.getElementById('m-tgl').value = today;
+    document.getElementById('k-tgl').value = today;
+    updateTglDisplay('m');
+    updateTglDisplay('k');
+  }
+
+  function updateTampilanPreviewQtyKeluar() {
+    const kodeKeluar = document.getElementById('k-kode').value;
+    const previewEl = document.getElementById('k-qty-preview');
+    if (kodeKeluar === 'TBR') {
+      previewEl.classList.add('show');
+    } else {
+      previewEl.classList.remove('show');
+    }
+  }
+
+  function resetSemuaFormInput() {
+    setTanggalHariIni();
+    ['m', 'k'].forEach(prefix => {
+      document.getElementById(prefix + '-kode').value = '';
+      const group = document.getElementById(prefix + '-kode-group');
+      group.classList.add('group-empty');
+      group.querySelectorAll('.chip-btn').forEach(b => {
+        b.classList.remove('active');
+        b.disabled = false;
+      });
+
+      isiKet(prefix, '');
+      const qtyEl = document.getElementById(prefix + '-qty');
+      qtyEl.value = '';
+      cekInputQty(prefix);
+    });
+
+    updateTampilanPreviewQtyKeluar();
+
+    document.getElementById('k-bayar').value = '';
+    const bayarGroup = document.getElementById('k-bayar-group');
+    bayarGroup.classList.add('group-empty');
+    bayarGroup.querySelectorAll('.chip-btn').forEach(b => {
+      b.classList.remove('active');
+      b.disabled = false;
+    });
+  }
+
+  function showLoading(teks) {
+    document.getElementById('loader-text').textContent = teks || 'Memuat data...';
+    document.getElementById('loader').classList.add('show');
+  }
+
+  function hideLoading() {
+    document.getElementById('loader').classList.remove('show');
+  }
+
+  function showInfoPopUp(msg, isError = false) {
+    const modal = document.getElementById('info-modal');
+    const iconEl = document.getElementById('info-modal-icon');
+    document.getElementById('info-modal-text').textContent = msg;
+
+    if (isError) {
+      iconEl.textContent = '!';
+      iconEl.classList.add('warn-circle');
+    } else {
+      iconEl.textContent = '✓';
+      iconEl.classList.remove('warn-circle');
+    }
+
+    modal.classList.add('show');
+    if (infoTimer) clearTimeout(infoTimer);
+    infoTimer = setTimeout(() => {
+      modal.classList.remove('show');
+    }, 2000);
+  }
+
+  function tutupInfoPopUp() {
+    if (infoTimer) clearTimeout(infoTimer);
+    document.getElementById('info-modal').classList.remove('show');
+  }
+
+  function salinLinkSpreadsheet() {
+    const urlText = document.getElementById('sheet-url-input').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(urlText).then(() => {
+        showInfoPopUp('Link Google Spreadsheet Berhasil Disalin');
+      }).catch(() => {
+        fallbackCopyText(urlText);
+      });
+    } else {
+      fallbackCopyText(urlText);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    showInfoPopUp('Link Google Spreadsheet Berhasil Disalin');
+  }
+
+  function updateTglDisplay(prefix) {
+    const val = document.getElementById(prefix + '-tgl').value;
+    const textEl = document.getElementById(prefix + '-tgl-text');
+    if (!val) return;
+    const parts = val.split('-');
+    const tgl = parts[2];
+    const bln = BULAN_INDO[Number(parts[1]) - 1];
+    const thn = parts[0];
+    textEl.textContent = `${tgl} ${bln} ${thn}`;
+  }
+
+  function bukaTab(tabId, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + tabId).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function pilihKode(prefix, kode, btn) {
+    const hiddenInput = document.getElementById(prefix + '-kode');
+    const group = document.getElementById(prefix + '-kode-group');
+    const allBtns = group.querySelectorAll('.chip-btn');
+
+    if (hiddenInput.value === kode) {
+      hiddenInput.value = '';
+      group.classList.add('group-empty');
+      allBtns.forEach(b => {
+        b.classList.remove('active');
+        b.disabled = false;
+      });
+    } else {
+      hiddenInput.value = kode;
+      group.classList.remove('group-empty');
+      allBtns.forEach(b => {
+        if (b === btn) {
+          b.classList.add('active');
+          b.disabled = false;
+        } else {
+          b.classList.remove('active');
+          b.disabled = true;
+        }
+      });
+    }
+
+    if (prefix === 'k') {
+      updateTampilanPreviewQtyKeluar();
+    }
+  }
+
+  function pilihMetodeBayar(metode, btn) {
+    const hiddenInput = document.getElementById('k-bayar');
+    const group = document.getElementById('k-bayar-group');
+    const allBtns = group.querySelectorAll('.chip-btn');
+
+    if (hiddenInput.value === metode) {
+      hiddenInput.value = '';
+      group.classList.add('group-empty');
+      allBtns.forEach(b => {
+        b.classList.remove('active');
+        b.disabled = false;
+      });
+    } else {
+      hiddenInput.value = metode;
+      group.classList.remove('group-empty');
+      allBtns.forEach(b => {
+        if (b === btn) {
+          b.classList.add('active');
+          b.disabled = false;
+        } else {
+          b.classList.remove('active');
+          b.disabled = true;
+        }
+      });
+    }
+  }
+
+  function isiKet(prefix, text) {
+    const inputEl = document.getElementById(prefix + '-ket');
+    inputEl.value = text;
+    cekInputKet(prefix);
+  }
+
+  function cekInputKet(prefix) {
+    const inputEl = document.getElementById(prefix + '-ket');
+    const val = inputEl.value.trim();
+    const btnsWrap = document.getElementById(prefix + '-ket-btns');
+    btnsWrap.style.display = val !== '' ? 'none' : 'flex';
+    if (val === '') {
+      inputEl.classList.add('input-empty');
+    } else {
+      inputEl.classList.remove('input-empty');
+    }
+  }
+
+  function cekInputQty(prefix) {
+    const qtyEl = document.getElementById(prefix + '-qty');
+    const val = Number(qtyEl.value);
+    if (!qtyEl.value || val <= 0) {
+      qtyEl.classList.add('input-empty');
+    } else {
+      qtyEl.classList.remove('input-empty');
+    }
+
+    if (prefix === 'k') {
+      const qtyHitung = val > 0 ? val : 0;
+      const totalRp = qtyHitung * HARGA_SATUAN;
+      document.getElementById('k-qty-rumus').textContent = `${formatRibuan(qtyHitung)} × Rp. 16.000 =`;
+      document.getElementById('k-qty-total').textContent = `Rp. ${formatRibuan(totalRp)}`;
+    }
+  }
+
+  function tutupSemuaAccordion() {
+    document.querySelectorAll('.calc-card').forEach(c => c.classList.remove('open'));
+  }
+
+  function toggleAccordion(cardId) {
+    const card = document.getElementById(cardId);
+    if (card) card.classList.toggle('open');
+  }
+
+  async function loadData() {
+    tutupSemuaAccordion();
+    resetSemuaFormInput();
+    showLoading('Memuat data...');
+    try {
+      const response = await fetch(SCRIPT_URL);
+      const res = await response.json();
+      hideLoading();
+      if (res.status === "ok") {
+        renderAll(res.data);
+        showInfoPopUp('Proses Memuat Data Selesai');
+      } else {
+        showInfoPopUp('Error: ' + res.message, true);
+      }
+    } catch (err) {
+      hideLoading();
+      showInfoPopUp('Gagal terhubung ke Spreadsheet', true);
+    }
+  }
+
+  function renderAll(allData) {
+    if (!allData) return;
+    if (allData.dashboard) renderDashboard(allData.dashboard);
+    if (allData.kalkulator) {
+      calcState = allData.kalkulator;
+      hitungSemuaKalkulator();
+    }
+  }
+
+  function renderDashboard(res) {
+    document.getElementById('d-kosong').textContent = res.summary.kosong;
+    document.getElementById('d-refill').textContent = res.summary.refill;
+    document.getElementById('d-retur').textContent = res.summary.retur;
+    document.getElementById('d-display').textContent = res.summary.display;
+    document.getElementById('d-keseluruhan').textContent = res.summary.keseluruhan;
+
+    const tbody = document.getElementById('tbl-stok');
+    tbody.innerHTML = res.items.map(it => `
+      <tr>
+        <td class="t-center"><strong>${it.kode}</strong></td>
+        <td class="t-left">${it.nama}</td>
+        <td class="t-right">${it.awal}</td>
+        <td class="t-right">${it.masuk}</td>
+        <td class="t-right">${it.keluar}</td>
+        <td class="t-right"><strong>${it.akhir}</strong></td>
+      </tr>
+    `).join('');
+
+    renderHistory('hist-masuk', res.recentMasuk);
+    renderHistory('hist-keluar', res.recentKeluar);
+  }
+
+  function renderHistory(elId, rows) {
+    const el = document.getElementById(elId);
+    if (!rows || rows.length === 0) {
+      el.innerHTML = '<tr><td colspan="3" class="t-center" style="color:#94a3b8; padding:14px;">Belum ada data</td></tr>';
+      return;
+    }
+    el.innerHTML = rows.map(r => {
+      const kode = (r[2] || '').trim().toUpperCase();
+      const namaBarang = (r[3] || '').trim() || KODE_NAMA_MAP[kode] || kode;
+      const tanggal = r[1] || '';
+      const qty = r[4] || 0;
+      const ket = r[5] || '-';
+
+      return `
+        <tr>
+          <td class="t-left">
+            <div class="uraian-kode">${kode}</div>
+            <div class="uraian-nama">${namaBarang}</div>
+            <div class="uraian-tgl">${tanggal}</div>
+          </td>
+          <td class="t-right"><strong>${qty}</strong></td>
+          <td class="t-left">${ket}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function kirimTransaksi(jenis) {
+    const prefix = jenis === 'MASUK' ? 'm' : 'k';
+    const tanggal = document.getElementById(prefix + '-tgl').value;
+    const kode = document.getElementById(prefix + '-kode').value;
+    const qty = document.getElementById(prefix + '-qty').value;
+    const ketDasar = document.getElementById(prefix + '-ket').value.trim();
+    const metodeBayar = jenis === 'KELUAR' ? document.getElementById('k-bayar').value : '';
+
+    cekInputKet(prefix);
+    cekInputQty(prefix);
+
+    if (!tanggal || !kode || !ketDasar || !qty || Number(qty) <= 0 || (jenis === 'KELUAR' && !metodeBayar)) {
+      showInfoPopUp('Semua Kolom Bertanda Merah Wajib Diisi!', true);
+      return;
+    }
+
+    let keterangan = ketDasar;
+    if (jenis === 'KELUAR') {
+      const sudahAdaTag = /\((tunai|transfer)\)$/i.test(ketDasar);
+      keterangan = sudahAdaTag ? ketDasar : `${ketDasar} (${metodeBayar})`;
+    }
+
+    showLoading('Menyimpan data...');
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "TRANSAKSI",
+          payload: { jenis, tanggal, kode, qty, keterangan }
+        })
+      });
+      const res = await response.json();
+      hideLoading();
+      if (res.status === "ok") {
+        resetSemuaFormInput();
+        renderAll(res.data);
+        showInfoPopUp('Data ' + (jenis === 'MASUK' ? 'Stok Masuk' : 'Stok Keluar') + ' Berhasil Disimpan');
+      } else {
+        showInfoPopUp('Gagal menyimpan: ' + res.message, true);
+      }
+    } catch (err) {
+      hideLoading();
+      showInfoPopUp('Gagal mengirim data', true);
+    }
+  }
+
+  /* KALKULATOR TABUNG */
+  function initKalkulator() {
+    const container = document.getElementById('calc-sections');
+    let html = '';
+
+    CALC_CONFIG.forEach(sec => {
+      calcState[sec.key] = Array.from({ length: sec.rows }, () => ({ p: '', l: '', t: '' }));
+      const subHtml = sec.subtitle ? `<div class="calc-title-sub">${sec.subtitle}</div>` : '';
+      const disabledAttr = sec.locked ? 'disabled' : '';
+
+      html += `
+        <div class="calc-card" id="card-calc-${sec.key}">
+          <div class="calc-header" onclick="toggleAccordion('card-calc-${sec.key}')">
+            <div>
+              <h3 class="card-title" style="margin:0;">${sec.title}</h3>
+              ${subHtml}
+            </div>
+            <div class="calc-total-badge">
+              <span>Total: <span id="sub-${sec.key}">0</span></span>
+              <span class="acc-icon">▼</span>
+            </div>
+          </div>
+          <div class="calc-body">
+            <table class="calc-table">
+              <thead>
+                <tr>
+                  <th style="width:10%;">No</th>
+                  <th style="width:23%;">Panjang</th>
+                  <th style="width:23%;">Lebar</th>
+                  <th style="width:23%;">Tinggi</th>
+                  <th style="width:21%;">Jml</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+      for (let i = 0; i < sec.rows; i++) {
+        const clickP = sec.locked ? '' : `onclick="bukaPopupAngka('${sec.key}', ${i}, 'p')"`;
+        const clickL = sec.locked ? '' : `onclick="bukaPopupAngka('${sec.key}', ${i}, 'l')"`;
+        const clickT = sec.locked ? '' : `onclick="bukaPopupAngka('${sec.key}', ${i}, 't')"`;
+
+        html += `
+          <tr>
+            <td>${i + 1}</td>
+            <td><button type="button" class="plt-cell" id="cell-${sec.key}-${i}-p" ${clickP} ${disabledAttr}>-</button></td>
+            <td><button type="button" class="plt-cell" id="cell-${sec.key}-${i}-l" ${clickL} ${disabledAttr}>-</button></td>
+            <td><button type="button" class="plt-cell" id="cell-${sec.key}-${i}-t" ${clickT} ${disabledAttr}>-</button></td>
+            <td class="row-total" id="jml-${sec.key}-${i}">0</td>
+          </tr>
+        `;
+      }
+      html += `</tbody></table></div></div>`;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function buildNumberPad() {
+    const grid = document.getElementById('num-grid');
+    let btns = '';
+    for (let n = 1; n <= 50; n++) {
+      btns += `<button type="button" class="num-btn" onclick="pilihAngka(${n})">${n}</button>`;
+    }
+    grid.innerHTML = btns;
+  }
+
+  function bukaPopupAngka(key, idx, dim) {
+    const sec = CALC_CONFIG.find(s => s.key === key);
+    if (sec && sec.locked) return;
+    activeCell = { key, idx, dim };
+    const labelDim = dim === 'p' ? 'Panjang' : (dim === 'l' ? 'Lebar' : 'Tinggi');
+    document.getElementById('modal-title').textContent = `Baris ${idx + 1} - ${labelDim} (1-50)`;
+    document.getElementById('num-modal').classList.add('open');
+  }
+
+  function tutupModal(e) {
+    if (e.target.id === 'num-modal') {
+      document.getElementById('num-modal').classList.remove('open');
+    }
+  }
+
+  function pilihAngka(val) {
+    if (!activeCell) return;
+    const { key, idx, dim } = activeCell;
+    calcState[key][idx][dim] = val;
+    document.getElementById('num-modal').classList.remove('open');
+    hitungSemuaKalkulator();
+  }
+
+  function isiDenganSatu() {
+    let terisi = 0;
+    CALC_CONFIG.forEach(sec => {
+      if (sec.locked) return;
+      calcState[sec.key].forEach(row => {
+        const sudahAdaAngka = row.p !== '' || row.l !== '' || row.t !== '';
+        if (sudahAdaAngka) {
+          if (row.p === '') { row.p = 1; terisi++; }
+          if (row.l === '') { row.l = 1; terisi++; }
+          if (row.t === '') { row.t = 1; terisi++; }
+        }
+      });
+    });
+    hitungSemuaKalkulator();
+    showInfoPopUp(terisi > 0 ? `${terisi} Kolom Kosong Berhasil Diisi 1` : 'Tidak Ada Kolom Kosong pada Baris Aktif');
+  }
+
+  function resetKalkulator() {
+    calcState.isi = Array.from({ length: 15 }, () => ({ p: '', l: '', t: '' }));
+    calcState.kosong = Array.from({ length: 15 }, () => ({ p: '', l: '', t: '' }));
+    hitungSemuaKalkulator();
+    showInfoPopUp('Tabung Refill & Tabung Kosong Dikosongkan');
+  }
+
+  function hitungSemuaKalkulator() {
+    let grandTotal = 0;
+
+    CALC_CONFIG.forEach(sec => {
+      let subTotal = 0;
+      calcState[sec.key].forEach((row, idx) => {
+        const adaTerisi = row.p !== '' || row.l !== '' || row.t !== '';
+
+        ['p', 'l', 't'].forEach(dim => {
+          const btn = document.getElementById(`cell-${sec.key}-${idx}-${dim}`);
+          btn.classList.remove('filled', 'cell-missing');
+          if (row[dim] !== '') {
+            btn.textContent = row[dim];
+            if (!sec.locked) btn.classList.add('filled');
+          } else {
+            btn.textContent = '-';
+            if (adaTerisi && !sec.locked) {
+              btn.classList.add('cell-missing');
+            }
+          }
+        });
+
+        let jml = 0;
+        if (adaTerisi) {
+          const p = row.p === '' ? 1 : Number(row.p);
+          const l = row.l === '' ? 1 : Number(row.l);
+          const t = row.t === '' ? 1 : Number(row.t);
+          jml = p * l * t;
+        }
+        document.getElementById(`jml-${sec.key}-${idx}`).textContent = jml;
+        subTotal += jml;
+      });
+
+      document.getElementById(`sub-${sec.key}`).textContent = subTotal;
+      grandTotal += subTotal;
+    });
+
+    document.getElementById('calc-grand-total').textContent = grandTotal;
+  }
+
+  async function simpanKeSheetKalkulator() {
+    for (const sec of CALC_CONFIG) {
+      if (sec.locked) continue;
+      for (let i = 0; i < sec.rows; i++) {
+        const row = calcState[sec.key][i];
+        const adaTerisi = row.p !== '' || row.l !== '' || row.t !== '';
+        const adaKosong = row.p === '' || row.l === '' || row.t === '';
+        if (adaTerisi && adaKosong) {
+          const card = document.getElementById('card-calc-' + sec.key);
+          if (card) card.classList.add('open');
+          showInfoPopUp(`${sec.title} Baris ${i + 1} Masih Ada Kolom Kosong! Lengkapi atau Tekan "Isi dengan 1"`, true);
+          return;
+        }
+      }
+    }
+
+    showLoading('Menyimpan data...');
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "KALKULATOR",
+          payload: calcState
+        })
+      });
+      const res = await response.json();
+      hideLoading();
+      if (res.status === "ok") {
+        renderAll(res.data);
+        showInfoPopUp('Hasil Kalkulator Berhasil Disimpan');
+      } else {
+        showInfoPopUp('Gagal menyimpan: ' + res.message, true);
+      }
+    } catch (err) {
+      hideLoading();
+      showInfoPopUp('Gagal menyimpan kalkulator', true);
+    }
+  }
+</script>
+</body>
+</html>
