@@ -108,14 +108,13 @@
     .uraian-nama { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; margin-top: 2px; }
     .uraian-tgl { font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
 
-    /* Form & Validasi Merah Wajib Isi */
+    /* Form & Validasi Merah (Hanya muncul saat Simpan diklik) */
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .req-hint { font-size: 11px; color: var(--danger); font-weight: 600; margin-left: 4px; }
 
     input[type="number"], input[type="text"]:not(.link-disabled-input) {
       width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 15px; background: #fff; color: var(--text); transition: border-color 0.15s;
+      font-size: 15px; background: #fff; color: var(--text); transition: border-color 0.15s, background 0.15s;
     }
     input:focus { outline: none; border-color: var(--primary); }
     input.input-empty {
@@ -380,7 +379,7 @@
 <header>
   <div class="header-left">
     <h1>Stok Tabung LPG</h1>
-    <div class="header-date" id="header-hari-tgl">Minggu, 13 Desember 2026</div>
+    <div class="header-date" id="header-hari-tgl">Minggu, 20 Desember 2026</div>
   </div>
   <button class="btn-refresh" onclick="loadData()">↻ Segarkan</button>
 </header>
@@ -389,7 +388,7 @@
 
   <!-- DASHBOARD -->
   <div id="page-dash" class="page active">
-    <!-- 1. Tabel Rincian Mutasi Stok dari Awal Tahun (Accordion Buka-Tutup Seragam) -->
+    <!-- 1. Tabel Rincian Mutasi Stok dari Awal Tahun -->
     <div class="calc-card" id="card-mutasi-stok">
       <div class="calc-header" onclick="toggleAccordion('card-mutasi-stok')">
         <h2 class="card-title" style="margin:0;">Rincian Mutasi Stok dari Awal Tahun</h2>
@@ -468,15 +467,15 @@
       <div class="form-group">
         <label>Tanggal</label>
         <div class="date-display-wrap">
-          <span class="date-display-text" id="m-tgl-text">13 Desember 2026</span>
+          <span class="date-display-text" id="m-tgl-text">20 Desember 2026</span>
           <span style="color:var(--primary); font-weight:700; font-size:13px;">Ubah</span>
           <input type="date" id="m-tgl" onchange="updateTglDisplay('m')">
         </div>
       </div>
 
       <div class="form-group">
-        <label>Pilih Kode Barang <span class="req-hint">*wajib pilih</span></label>
-        <div class="btn-group group-empty" id="m-kode-group">
+        <label>Pilih Kode Barang</label>
+        <div class="btn-group" id="m-kode-group">
           <button type="button" class="chip-btn" onclick="pilihKode('m', 'TKO', this)">TKO<small>Tabung Kosong</small></button>
           <button type="button" class="chip-btn" onclick="pilihKode('m', 'TBR', this)">TBR<small>Tabung Refill</small></button>
           <button type="button" class="chip-btn" onclick="pilihKode('m', 'TRT', this)">TRT<small>Tabung Retur</small></button>
@@ -485,9 +484,9 @@
       </div>
 
       <div class="form-group">
-        <label>Nama Pangkalan / Keterangan <span class="req-hint">*wajib diisi</span></label>
+        <label>Nama Pangkalan / Keterangan</label>
         <div class="input-clear-wrap">
-          <input type="text" id="m-ket" class="input-empty" placeholder="Ketik keterangan atau pilih tombol di bawah..." oninput="cekInputKet('m')">
+          <input type="text" id="m-ket" placeholder="Ketik keterangan atau pilih tombol di bawah..." oninput="cekInputKet('m')">
           <button type="button" class="btn-clear-input" onclick="isiKet('m', '')">✕</button>
         </div>
         <div class="btn-group" id="m-ket-btns" style="margin-top: 8px;">
@@ -496,8 +495,8 @@
       </div>
 
       <div class="form-group">
-        <label>Jumlah (Qty) <span class="req-hint">*wajib diisi</span></label>
-        <input type="number" id="m-qty" class="input-empty" inputmode="numeric" placeholder="Masukkan jumlah tabung" oninput="cekInputQty('m')">
+        <label>Jumlah (Qty)</label>
+        <input type="number" id="m-qty" inputmode="numeric" placeholder="Masukkan jumlah tabung" oninput="cekInputQty('m')">
       </div>
 
       <button class="btn-submit" onclick="kirimTransaksi('MASUK')">Simpan Stok Masuk</button>
@@ -534,15 +533,15 @@
       <div class="form-group">
         <label>Tanggal</label>
         <div class="date-display-wrap">
-          <span class="date-display-text" id="k-tgl-text">13 Desember 2026</span>
+          <span class="date-display-text" id="k-tgl-text">20 Desember 2026</span>
           <span style="color:var(--primary); font-weight:700; font-size:13px;">Ubah</span>
           <input type="date" id="k-tgl" onchange="updateTglDisplay('k')">
         </div>
       </div>
 
       <div class="form-group">
-        <label>Pilih Kode Barang <span class="req-hint">*wajib pilih</span></label>
-        <div class="btn-group group-empty" id="k-kode-group">
+        <label>Pilih Kode Barang</label>
+        <div class="btn-group" id="k-kode-group">
           <button type="button" class="chip-btn" onclick="pilihKode('k', 'TKO', this)">TKO<small>Tabung Kosong</small></button>
           <button type="button" class="chip-btn" onclick="pilihKode('k', 'TBR', this)">TBR<small>Tabung Refill</small></button>
           <button type="button" class="chip-btn" onclick="pilihKode('k', 'TRT', this)">TRT<small>Tabung Retur</small></button>
@@ -551,9 +550,9 @@
       </div>
 
       <div class="form-group">
-        <label>Nama Pangkalan / Keterangan <span class="req-hint">*wajib diisi</span></label>
+        <label>Nama Pangkalan / Keterangan</label>
         <div class="input-clear-wrap">
-          <input type="text" id="k-ket" class="input-empty" placeholder="Ketik keterangan atau pilih tombol di bawah..." oninput="cekInputKet('k')">
+          <input type="text" id="k-ket" placeholder="Ketik keterangan atau pilih tombol di bawah..." oninput="cekInputKet('k')">
           <button type="button" class="btn-clear-input" onclick="isiKet('k', '')">✕</button>
         </div>
         <div class="btn-group" id="k-ket-btns" style="margin-top: 8px;">
@@ -565,8 +564,8 @@
 
       <!-- Metode Pembayaran -->
       <div class="form-group">
-        <label>Metode Pembayaran <span class="req-hint">*wajib pilih</span></label>
-        <div class="btn-group group-empty" id="k-bayar-group">
+        <label>Metode Pembayaran</label>
+        <div class="btn-group" id="k-bayar-group">
           <button type="button" class="chip-btn" onclick="pilihMetodeBayar('Tunai', this)">Tunai</button>
           <button type="button" class="chip-btn" onclick="pilihMetodeBayar('Transfer', this)">Transfer</button>
         </div>
@@ -575,8 +574,8 @@
 
       <!-- Jumlah (Qty) + Kalkulator Sementara x Rp. 16.000 (Hanya muncul saat TBR dipilih & rata kanan) -->
       <div class="form-group">
-        <label>Jumlah (Qty) <span class="req-hint">*wajib diisi</span></label>
-        <input type="number" id="k-qty" class="input-empty" inputmode="numeric" placeholder="Masukkan jumlah tabung" oninput="cekInputQty('k')">
+        <label>Jumlah (Qty)</label>
+        <input type="number" id="k-qty" inputmode="numeric" placeholder="Masukkan jumlah tabung" oninput="cekInputQty('k')">
         <div class="qty-calc-preview" id="k-qty-preview">
           <span id="k-qty-rumus">0 × Rp. 16.000 =</span>
           <span class="nominal-hasil" id="k-qty-total">Rp. 0</span>
@@ -734,23 +733,29 @@
     ['m', 'k'].forEach(prefix => {
       document.getElementById(prefix + '-kode').value = '';
       const group = document.getElementById(prefix + '-kode-group');
-      group.classList.add('group-empty');
+      group.classList.remove('group-empty');
       group.querySelectorAll('.chip-btn').forEach(b => {
         b.classList.remove('active');
         b.disabled = false;
       });
 
-      isiKet(prefix, '');
+      const ketEl = document.getElementById(prefix + '-ket');
+      ketEl.value = '';
+      ketEl.classList.remove('input-empty');
+      document.getElementById(prefix + '-ket-btns').style.display = 'flex';
+
       const qtyEl = document.getElementById(prefix + '-qty');
       qtyEl.value = '';
-      cekInputQty(prefix);
+      qtyEl.classList.remove('input-empty');
     });
 
+    document.getElementById('k-qty-rumus').textContent = '0 × Rp. 16.000 =';
+    document.getElementById('k-qty-total').textContent = 'Rp. 0';
     updateTampilanPreviewQtyKeluar();
 
     document.getElementById('k-bayar').value = '';
     const bayarGroup = document.getElementById('k-bayar-group');
-    bayarGroup.classList.add('group-empty');
+    bayarGroup.classList.remove('group-empty');
     bayarGroup.querySelectorAll('.chip-btn').forEach(b => {
       b.classList.remove('active');
       b.disabled = false;
@@ -840,7 +845,6 @@
 
     if (hiddenInput.value === kode) {
       hiddenInput.value = '';
-      group.classList.add('group-empty');
       allBtns.forEach(b => {
         b.classList.remove('active');
         b.disabled = false;
@@ -871,7 +875,6 @@
 
     if (hiddenInput.value === metode) {
       hiddenInput.value = '';
-      group.classList.add('group-empty');
       allBtns.forEach(b => {
         b.classList.remove('active');
         b.disabled = false;
@@ -902,9 +905,7 @@
     const val = inputEl.value.trim();
     const btnsWrap = document.getElementById(prefix + '-ket-btns');
     btnsWrap.style.display = val !== '' ? 'none' : 'flex';
-    if (val === '') {
-      inputEl.classList.add('input-empty');
-    } else {
+    if (val !== '') {
       inputEl.classList.remove('input-empty');
     }
   }
@@ -912,9 +913,7 @@
   function cekInputQty(prefix) {
     const qtyEl = document.getElementById(prefix + '-qty');
     const val = Number(qtyEl.value);
-    if (!qtyEl.value || val <= 0) {
-      qtyEl.classList.add('input-empty');
-    } else {
+    if (qtyEl.value && val > 0) {
       qtyEl.classList.remove('input-empty');
     }
 
@@ -1018,15 +1017,48 @@
     const prefix = jenis === 'MASUK' ? 'm' : 'k';
     const tanggal = document.getElementById(prefix + '-tgl').value;
     const kode = document.getElementById(prefix + '-kode').value;
-    const qty = document.getElementById(prefix + '-qty').value;
-    const ketDasar = document.getElementById(prefix + '-ket').value.trim();
+    const kodeGroup = document.getElementById(prefix + '-kode-group');
+    const ketEl = document.getElementById(prefix + '-ket');
+    const ketDasar = ketEl.value.trim();
+    const qtyEl = document.getElementById(prefix + '-qty');
+    const qty = qtyEl.value;
     const metodeBayar = jenis === 'KELUAR' ? document.getElementById('k-bayar').value : '';
+    const bayarGroup = jenis === 'KELUAR' ? document.getElementById('k-bayar-group') : null;
 
-    cekInputKet(prefix);
-    cekInputQty(prefix);
+    let adaYangKosong = false;
 
-    if (!tanggal || !kode || !ketDasar || !qty || Number(qty) <= 0 || (jenis === 'KELUAR' && !metodeBayar)) {
-      showInfoPopUp('Semua Kolom Bertanda Merah Wajib Diisi!', true);
+    if (!kode) {
+      kodeGroup.classList.add('group-empty');
+      adaYangKosong = true;
+    } else {
+      kodeGroup.classList.remove('group-empty');
+    }
+
+    if (!ketDasar) {
+      ketEl.classList.add('input-empty');
+      adaYangKosong = true;
+    } else {
+      ketEl.classList.remove('input-empty');
+    }
+
+    if (jenis === 'KELUAR') {
+      if (!metodeBayar) {
+        bayarGroup.classList.add('group-empty');
+        adaYangKosong = true;
+      } else {
+        bayarGroup.classList.remove('group-empty');
+      }
+    }
+
+    if (!qty || Number(qty) <= 0) {
+      qtyEl.classList.add('input-empty');
+      adaYangKosong = true;
+    } else {
+      qtyEl.classList.remove('input-empty');
+    }
+
+    if (!tanggal || adaYangKosong) {
+      showInfoPopUp('Lengkapi Kolom yang Berwarna Merah!', true);
       return;
     }
 
