@@ -388,7 +388,6 @@
 
   <!-- DASHBOARD -->
   <div id="page-dash" class="page active">
-    <!-- 1. Tabel Rincian Mutasi Stok dari Awal Tahun -->
     <div class="calc-card" id="card-mutasi-stok">
       <div class="calc-header" onclick="toggleAccordion('card-mutasi-stok')">
         <h2 class="card-title" style="margin:0;">Rincian Mutasi Stok dari Awal Tahun</h2>
@@ -415,7 +414,6 @@
       </div>
     </div>
 
-    <!-- 2. Kondisi Stok Tabung Saat Ini -->
     <div class="card">
       <h2 class="card-title">Kondisi Stok Tabung Saat Ini</h2>
       <div class="grid-2">
@@ -443,7 +441,6 @@
       </div>
     </div>
 
-    <!-- 3. Link Google Spreadsheet -->
     <div class="card">
       <h2 class="card-title">Link Google Spreadsheet</h2>
       <div class="link-copy-row">
@@ -562,8 +559,8 @@
         </div>
       </div>
 
-      <!-- Metode Pembayaran (Otomatis disembunyikan jika pilih TRT) -->
-      <div class="form-group" id="k-bayar-wrap">
+      <!-- Metode Pembayaran: HANYA muncul untuk TKO dan TBR (disembunyikan saat TRT) -->
+      <div class="form-group" id="k-bayar-wrap" style="display: none;">
         <label>Metode Pembayaran</label>
         <div class="btn-group" id="k-bayar-group">
           <button type="button" class="chip-btn" onclick="pilihMetodeBayar('Tunai', this)">Tunai</button>
@@ -734,7 +731,10 @@
     const bayarInput = document.getElementById('k-bayar');
     const bayarGroup = document.getElementById('k-bayar-group');
 
-    if (kodeKeluar === 'TRT') {
+    // HANYA tampil jika TKO atau TBR dipilih. Selain itu (belum pilih atau TRT) disembunyikan total.
+    if (kodeKeluar === 'TKO' || kodeKeluar === 'TBR') {
+      bayarWrap.style.display = 'block';
+    } else {
       bayarWrap.style.display = 'none';
       bayarInput.value = '';
       bayarGroup.classList.remove('group-empty');
@@ -742,8 +742,6 @@
         b.classList.remove('active');
         b.disabled = false;
       });
-    } else {
-      bayarWrap.style.display = 'block';
     }
   }
 
@@ -771,14 +769,6 @@
     document.getElementById('k-qty-rumus').textContent = '0 × Rp. 16.000 =';
     document.getElementById('k-qty-total').textContent = 'Rp. 0';
     updateTampilanPreviewQtyKeluar();
-
-    document.getElementById('k-bayar').value = '';
-    const bayarGroup = document.getElementById('k-bayar-group');
-    bayarGroup.classList.remove('group-empty');
-    bayarGroup.querySelectorAll('.chip-btn').forEach(b => {
-      b.classList.remove('active');
-      b.disabled = false;
-    });
     updateTampilanMetodeBayarKeluar();
   }
 
@@ -1043,7 +1033,7 @@
     const ketDasar = ketEl.value.trim();
     const qtyEl = document.getElementById(prefix + '-qty');
     const qty = qtyEl.value;
-    const perluBayar = jenis === 'KELUAR' && kode !== 'TRT';
+    const perluBayar = jenis === 'KELUAR' && (kode === 'TKO' || kode === 'TBR');
     const metodeBayar = perluBayar ? document.getElementById('k-bayar').value : '';
     const bayarGroup = jenis === 'KELUAR' ? document.getElementById('k-bayar-group') : null;
 
