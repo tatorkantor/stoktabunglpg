@@ -379,7 +379,7 @@
 <header>
   <div class="header-left">
     <h1>Stok Tabung LPG</h1>
-    <div class="header-date" id="header-hari-tgl">Minggu, 20 Desember 2026</div>
+    <div class="header-date" id="header-hari-tgl">Rabu, 30 Desember 2026</div>
   </div>
   <button class="btn-refresh" onclick="loadData()">↻ Segarkan</button>
 </header>
@@ -467,7 +467,7 @@
       <div class="form-group">
         <label>Tanggal</label>
         <div class="date-display-wrap">
-          <span class="date-display-text" id="m-tgl-text">20 Desember 2026</span>
+          <span class="date-display-text" id="m-tgl-text">30 Desember 2026</span>
           <span style="color:var(--primary); font-weight:700; font-size:13px;">Ubah</span>
           <input type="date" id="m-tgl" onchange="updateTglDisplay('m')">
         </div>
@@ -533,7 +533,7 @@
       <div class="form-group">
         <label>Tanggal</label>
         <div class="date-display-wrap">
-          <span class="date-display-text" id="k-tgl-text">20 Desember 2026</span>
+          <span class="date-display-text" id="k-tgl-text">30 Desember 2026</span>
           <span style="color:var(--primary); font-weight:700; font-size:13px;">Ubah</span>
           <input type="date" id="k-tgl" onchange="updateTglDisplay('k')">
         </div>
@@ -562,8 +562,8 @@
         </div>
       </div>
 
-      <!-- Metode Pembayaran -->
-      <div class="form-group">
+      <!-- Metode Pembayaran (Otomatis disembunyikan jika pilih TRT) -->
+      <div class="form-group" id="k-bayar-wrap">
         <label>Metode Pembayaran</label>
         <div class="btn-group" id="k-bayar-group">
           <button type="button" class="chip-btn" onclick="pilihMetodeBayar('Tunai', this)">Tunai</button>
@@ -728,6 +728,25 @@
     }
   }
 
+  function updateTampilanMetodeBayarKeluar() {
+    const kodeKeluar = document.getElementById('k-kode').value;
+    const bayarWrap = document.getElementById('k-bayar-wrap');
+    const bayarInput = document.getElementById('k-bayar');
+    const bayarGroup = document.getElementById('k-bayar-group');
+
+    if (kodeKeluar === 'TRT') {
+      bayarWrap.style.display = 'none';
+      bayarInput.value = '';
+      bayarGroup.classList.remove('group-empty');
+      bayarGroup.querySelectorAll('.chip-btn').forEach(b => {
+        b.classList.remove('active');
+        b.disabled = false;
+      });
+    } else {
+      bayarWrap.style.display = 'block';
+    }
+  }
+
   function resetSemuaFormInput() {
     setTanggalHariIni();
     ['m', 'k'].forEach(prefix => {
@@ -760,6 +779,7 @@
       b.classList.remove('active');
       b.disabled = false;
     });
+    updateTampilanMetodeBayarKeluar();
   }
 
   function showLoading(teks) {
@@ -865,6 +885,7 @@
 
     if (prefix === 'k') {
       updateTampilanPreviewQtyKeluar();
+      updateTampilanMetodeBayarKeluar();
     }
   }
 
@@ -1022,7 +1043,8 @@
     const ketDasar = ketEl.value.trim();
     const qtyEl = document.getElementById(prefix + '-qty');
     const qty = qtyEl.value;
-    const metodeBayar = jenis === 'KELUAR' ? document.getElementById('k-bayar').value : '';
+    const perluBayar = jenis === 'KELUAR' && kode !== 'TRT';
+    const metodeBayar = perluBayar ? document.getElementById('k-bayar').value : '';
     const bayarGroup = jenis === 'KELUAR' ? document.getElementById('k-bayar-group') : null;
 
     let adaYangKosong = false;
@@ -1041,13 +1063,15 @@
       ketEl.classList.remove('input-empty');
     }
 
-    if (jenis === 'KELUAR') {
+    if (perluBayar) {
       if (!metodeBayar) {
         bayarGroup.classList.add('group-empty');
         adaYangKosong = true;
       } else {
         bayarGroup.classList.remove('group-empty');
       }
+    } else if (bayarGroup) {
+      bayarGroup.classList.remove('group-empty');
     }
 
     if (!qty || Number(qty) <= 0) {
@@ -1063,7 +1087,7 @@
     }
 
     let keterangan = ketDasar;
-    if (jenis === 'KELUAR') {
+    if (perluBayar && metodeBayar) {
       const sudahAdaTag = /\((tunai|transfer)\)$/i.test(ketDasar);
       keterangan = sudahAdaTag ? ketDasar : `${ketDasar} (${metodeBayar})`;
     }
